@@ -6,7 +6,7 @@ using EduHub.Ch02.Patterns.Strategies;
 using EduHub.Ch02.Repositories;
 using EduHub.Ch02.Services;
 
-namespace Ch02.Refactor.Tests.Patterns;
+namespace EduHub.Ch02.Tests.Patterns;
 
 public class PatternTests
 {

@@ -19,23 +19,16 @@ public class ReportService : IReportService
 
     public string Generate(IReportStrategy strategy)
     {
-        var stats = new List<ClubStat>();
-
-        foreach (var club in _clubs.GetAll())
+        var stats = _clubs.GetAll().Select(c =>
         {
-            var members = _members.GetByClub(club.Id);
-            var events = _events.GetByClub(club.Id);
-            int totalRegistered = events.Sum(e => e.RegisteredMemberIds.Count);
-            int totalCheckedIn = events.Sum(e => e.CheckedInMemberIds.Count);
-
-            stats.Add(new ClubStat(
-                club.Name,
-                members.Count,
+            var events = _events.GetByClub(c.Id);
+            return new ClubStat(
+                c.Name,
+                _members.GetByClub(c.Id).Count,
                 events.Count,
-                totalRegistered,
-                totalCheckedIn
-            ));
-        }
+                events.Sum(e => e.RegisteredMemberIds.Count),
+                events.Sum(e => e.CheckedInMemberIds.Count));
+        }).ToList();
 
         return strategy.Render(stats);
     }

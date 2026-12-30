@@ -24,30 +24,26 @@ public class ClubService : IClubService
 
     public Club CreateClub(string name, string description, string presidentEmail)
     {
+        // Quy tắc hợp lệ nằm ở Domain; service chỉ điều phối: lưu + log + thông báo
         var club = Club.Create(name, description);
         _clubs.Add(club);
         _logger.Info($"Club created: {name}");
-        _notifier.Send(presidentEmail, $"Club '{name}' has been created successfully.");
+        _notifier.Send(presidentEmail, $"Club '{name}' has been created");
         return club;
     }
 
     public Member AddMember(Guid clubId, string memberName, string email)
     {
-        var club = _clubs.GetById(clubId) ?? throw new InvalidOperationException("Club not found");
-        var existingMembers = _members.GetByClub(clubId);
-        if (!club.HasRoom(existingMembers.Count))
-            throw new InvalidOperationException("Club is full (max 50 members)");
+        var club = _clubs.GetById(clubId)
+            ?? throw new InvalidOperationException("Club not found");
 
-        var member = new Member
-        {
-            Id = Guid.NewGuid(),
-            Name = memberName,
-            Email = email,
-            ClubId = clubId
-        };
+        if (!club.HasRoom(_members.GetByClub(clubId).Count))
+            throw new InvalidOperationException($"Club is full (max {Club.MaxMembers} members)");
+
+        var member = new Member { Id = Guid.NewGuid(), Name = memberName, Email = email, ClubId = clubId };
         _members.Add(member);
         _logger.Info($"Member {memberName} joined {club.Name}");
-        _notifier.Send(email, $"Welcome {memberName} to {club.Name}!");
+        _notifier.Send(email, $"Welcome to {club.Name}!");
         return member;
     }
 }

@@ -19,56 +19,41 @@ public class EventService : IEventService
         _events = events;
     }
 
-    public void Subscribe(IEventObserver observer)
-    {
-        if (observer != null && !_observers.Contains(observer))
-        {
-            _observers.Add(observer);
-        }
-    }
-
-    public void Unsubscribe(IEventObserver observer)
-    {
-        _observers.Remove(observer);
-    }
+    public void Subscribe(IEventObserver observer) => _observers.Add(observer);
+    public void Unsubscribe(IEventObserver observer) => _observers.Remove(observer);
 
     public Event CreateEvent(Guid clubId, string title, DateTime date)
     {
-        var club = _clubs.GetById(clubId) ?? throw new InvalidOperationException($"Club with ID {clubId} was not found.");
+        var club = _clubs.GetById(clubId)
+            ?? throw new InvalidOperationException("Club not found");
         if (string.IsNullOrWhiteSpace(title))
-            throw new ArgumentException("Title cannot be empty or whitespace.", nameof(title));
+            throw new ArgumentException("Event title is required");
 
-        var ev = new Event
-        {
-            Id = Guid.NewGuid(),
-            ClubId = clubId,
-            Title = title,
-            Date = date
-        };
-
+        var ev = new Event { Id = Guid.NewGuid(), ClubId = clubId, Title = title, Date = date };
         _events.Add(ev);
 
-        foreach (var observer in _observers)
-        {
+        // Báo cho tất cả observer — không biết (và không cần biết) họ làm gì
+        foreach (var observer in _observers.ToList())
             observer.OnEventCreated(ev, club);
-        }
-
         return ev;
     }
 
     public void Register(Guid eventId, Guid memberId)
     {
-        var ev = _events.GetById(eventId) ?? throw new InvalidOperationException($"Event with ID {eventId} was not found.");
-        var member = _members.GetById(memberId) ?? throw new InvalidOperationException($"Member with ID {memberId} was not found.");
+        var ev = GetEvent(eventId);
+        var member = _members.GetById(memberId)
+            ?? throw new InvalidOperationException("Member not found");
         if (member.ClubId != ev.ClubId)
-            throw new InvalidOperationException("Member does not belong to the club hosting this event.");
-
+            throw new InvalidOperationException("Member does not belong to this club");
         ev.Register(memberId);
     }
 
     public void CheckIn(Guid eventId, Guid memberId)
     {
-        var ev = _events.GetById(eventId) ?? throw new InvalidOperationException($"Event with ID {eventId} was not found.");
+        var ev = GetEvent(eventId);
         ev.CheckIn(memberId);
     }
+
+    private Event GetEvent(Guid id) =>
+        _events.GetById(id) ?? throw new InvalidOperationException("Event not found");
 }
