@@ -1,23 +1,43 @@
-# Starter Ch02 — Refactoring EduHub với SOLID và Design Patterns
+# Ch03 — Clean Architecture + REST API: EduHub Skeleton
 
-Điểm xuất phát của bài tập Ch02 (xem `de-bai.html` và `rubric.html`). Dự án build được ngay, nhưng `ClubManager` cố tình vi phạm SOLID.
+Starter của Bài tập Ch03. Hoàn thành các đoạn `// TODO` (đánh số 1 đến 8), thêm 1 test mới, rồi nộp bằng Pull Request.
+Yêu cầu đầy đủ và thang điểm: xem `de-bai.html` và `rubric.html` trong thư mục cha.
 
-## Việc cần làm
+## Cấu trúc
 
-Các đoạn `// TODO` nằm ở:
-
-- `Ch02.Refactor/ClubManager.cs`: danh sách TODO 1 đến 5 ở đầu file, TODO Factory/Observer/Strategy/Decorator ngay tại method liên quan.
-- `Ch02.Refactor/Domain/Club.cs`, `Domain/Event.cs`: hoàn thiện `Create`, `HasRoom`, `Register`, `CheckIn`.
-- `Ch02.Refactor.Tests/DomainTests.cs`: bỏ `Skip` và viết thân test theo mẫu Arrange-Act-Assert.
-
-## Lệnh
-
-```bash
-dotnet build Ch02.Refactor.sln
-dotnet test Ch02.Refactor.sln
-dotnet run --project Ch02.Refactor
+```
+EduHub.Domain/          Entity + interface repository (không phụ thuộc lớp nào)
+EduHub.Application/     Handler của từng use case (phụ thuộc Domain)
+EduHub.Infrastructure/  Repository lưu trong bộ nhớ (phụ thuộc Application)
+EduHub.API/             Controller, Swagger, Program.cs (phụ thuộc Application + Infrastructure)
+EduHub.Tests/           Unit test lớp Application, mock repository bằng Moq
 ```
 
-## Nộp bài
+## Danh sách TODO
 
-Làm trên nhánh `feature/solid-refactor`, commit theo Conventional Commits, rebase lên `main` rồi mở Pull Request (mô tả: what, why, how to test).
+| TODO | Tệp | Việc cần làm |
+|---|---|---|
+| 1a–1e | `EduHub.Infrastructure/Repositories/InMemoryClubRepository.cs` | 5 phương thức của kho CLB |
+| 2 | `EduHub.Application/Clubs/GetClubsQuery.cs` | Handler lấy danh sách |
+| 3 | `EduHub.Application/Clubs/GetClubByIdQuery.cs` | Handler lấy theo Id |
+| 4a–4d | `EduHub.Application/Clubs/CreateClubCommand.cs` | Kiểm tra tên, tạo và lưu CLB |
+| 5 | `EduHub.Application/Clubs/DeleteClubCommand.cs` | Handler xoá |
+| 6a–6c | `EduHub.API/Program.cs` | Đăng ký DI |
+| 7 | `EduHub.API/Program.cs` | Cấu hình Swagger |
+| 8a–8i | `EduHub.API/Controllers/ClubsController.cs` | 4 endpoint và status code |
+
+## Chạy
+
+```bash
+dotnet build EduHub.sln      # starter build được ngay (0 lỗi)
+dotnet test                  # ban đầu 4 test đỏ; làm xong TODO thì xanh
+dotnet run --project EduHub.API   # http://localhost:5000/swagger
+```
+
+Sau khi thêm test thứ 5 (lấy CLB theo Id, mock bằng Moq), `dotnet test` phải báo 5 passed.
+Không sửa 4 test có sẵn.
+
+## Quy ước nộp bài
+
+- Làm trên nhánh riêng (ví dụ `feature/ch03-skeleton`), commit theo Conventional Commits: `feat(club): ...`, `test(club): ...`.
+- Tạo Pull Request về `main`, mô tả đủ what, why, how to test.
